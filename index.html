@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>On/Off Switch</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Toggle Switch Styles */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 80px;
+            height: 40px;
+            margin: 20px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: 0.4s;
+            border-radius: 40px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 32px;
+            width: 32px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: 0.4s;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        input:checked + .slider {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.6);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(40px);
+        }
+
+        /* Status Text */
+        .status {
+            color: white;
+            font-size: 1.2em;
+            margin-top: 20px;
+            font-weight: bold;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .status.on {
+            color: #4CAF50;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        }
+
+        .status.off {
+            color: #f44336;
+            text-shadow: 0 0 10px rgba(244, 67, 54, 0.5);
+        }
+
+        /* Additional Toggle Styles */
+        .switch-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .switch-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .switch-label {
+            color: white;
+            font-size: 1.1em;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        /* Animated Background Effect */
+        .switch:hover .slider {
+            transform: scale(1.05);
+        }
+
+        /* Ripple Effect */
+        .switch {
+            overflow: hidden;
+        }
+
+        .switch::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+            pointer-events: none;
+        }
+
+        .switch:active::after {
+            width: 100px;
+            height: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Toggle Switch Demo</h1>
+        
+        <div class="switch-container">
+            <div class="switch-row">
+                <span class="switch-label">Main Power:</span>
+                <label class="switch">
+                    <input type="checkbox" id="mainSwitch">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="switch-row">
+                <span class="switch-label">WiFi:</span>
+                <label class="switch">
+                    <input type="checkbox" id="wifiSwitch">
+                    <span class="slider"></span>
+                </label>
+            </div>
+            
+            <div class="switch-row">
+                <span class="switch-label">Bluetooth:</span>
+                <label class="switch">
+                    <input type="checkbox" id="bluetoothSwitch">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <div id="status" class="status off">All systems OFF</div>
+    </div>
+
+    <script>
+        // Get all switch elements
+        const switches = document.querySelectorAll('input[type="checkbox"]');
+        const statusElement = document.getElementById('status');
+
+        // Add event listeners to all switches
+        switches.forEach(switchEl => {
+            switchEl.addEventListener('change', handleSwitchChange);
+        });
+
+        function handleSwitchChange(event) {
+            const switchId = event.target.id;
+            const isChecked = event.target.checked;
+            
+            // Handle individual switch feedback
+            console.log(`${switchId} is now ${isChecked ? 'ON' : 'OFF'}`);
+            
+            // Update overall status
+            updateStatus();
+            
+            // Add some visual feedback with a small delay
+            event.target.parentElement.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                event.target.parentElement.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        function updateStatus() {
+            const mainSwitch = document.getElementById('mainSwitch');
+            const wifiSwitch = document.getElementById('wifiSwitch');
+            const bluetoothSwitch = document.getElementById('bluetoothSwitch');
+            
+            const activeCount = [mainSwitch, wifiSwitch, bluetoothSwitch]
+                .filter(sw => sw.checked).length;
+            
+            let statusText = '';
+            let statusClass = '';
+            
+            if (activeCount === 0) {
+                statusText = 'All systems OFF';
+                statusClass = 'off';
+            } else if (activeCount === 3) {
+                statusText = 'All systems ON';
+                statusClass = 'on';
+            } else {
+                statusText = `${activeCount} system${activeCount > 1 ? 's' : ''} active`;
+                statusClass = 'on';
+            }
+            
+            statusElement.textContent = statusText;
+            statusElement.className = `status ${statusClass}`;
+        }
+
+        // Initialize status on page load
+        updateStatus();
+
+        // Add keyboard support
+        document.addEventListener('keydown', (event) => {
+            if (event.key === ' ' && event.target.type === 'checkbox') {
+                event.preventDefault();
+                event.target.click();
+            }
+        });
+
+        // Add some fun interactions
+        let clickCount = 0;
+        switches.forEach(switchEl => {
+            switchEl.addEventListener('click', () => {
+                clickCount++;
+                if (clickCount >= 10) {
+                    document.body.style.animation = 'hue-rotate 2s linear infinite';
+                    setTimeout(() => {
+                        document.body.style.animation = '';
+                        clickCount = 0;
+                    }, 4000);
+                }
+            });
+        });
+
+        // Add hue rotation animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes hue-rotate {
+                0% { filter: hue-rotate(0deg); }
+                100% { filter: hue-rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
